@@ -238,7 +238,16 @@ Install:
 * MongoDB
 
 ---
+## Clone Repository
 
+Clone the repository:
+
+```bash
+
+git clone https://github.com/shruti-jain07/performance-evaluation-tool.git
+
+```
+---
 # Backend Setup
 
 Navigate to backend:
