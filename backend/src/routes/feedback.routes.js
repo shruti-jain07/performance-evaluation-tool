@@ -9,5 +9,15 @@ router.get("/employee/:employeeId",authMiddleware,feedbackController.getEmployee
 );
 //Returns employees who have not received feedback for a selected month.
 router.get("/pending", authMiddleware, feedbackController.getPendingFeedback);
-
+//submit feedback fetch
+router.get(
+  "/company/:companyId",
+  authMiddleware,
+  feedbackController.getCompanyFeedback
+);
+router.get(
+  "/:feedbackId",
+  authMiddleware,
+  feedbackController.getFeedbackById
+);
 export default router;

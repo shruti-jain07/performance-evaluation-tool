@@ -59,6 +59,43 @@ class FeedbackController {
       });
     }
   }
+  async getCompanyFeedback(req, res) {
+    try {
+      const feedback = await feedbackService.getCompanyFeedback(
+        req.params.companyId,
+      );
+
+      res.status(200).json({
+        success: true,
+        data: feedback,
+      });
+    } catch (error) {
+      res.status(400).json({
+        success: false,
+        message: error.message,
+      });
+    }
+  }
+  async getFeedbackById(req, res) {
+  try {
+    const feedback = await feedbackService.getFeedbackById(
+      req.params.feedbackId
+    );
+
+    res.status(200).json({
+      success: true,
+      data: feedback,
+    });
+
+  } catch(error) {
+
+    res.status(404).json({
+      success: false,
+      message: error.message,
+    });
+
+  }
+}
 }
 
 export default new FeedbackController();

@@ -5,6 +5,13 @@ export default function FeedbackCard({ feedback }) {
     <Card>
       <CardHeader>
         <CardTitle>{feedback.month}</CardTitle>
+        <p className="text-sm text-muted-foreground">
+          Given by: {feedback.managerId?.name}
+        </p>
+
+        <p className="text-xs text-muted-foreground">
+          {feedback.managerId?.designation}
+        </p>
       </CardHeader>
 
       <CardContent className="space-y-3">

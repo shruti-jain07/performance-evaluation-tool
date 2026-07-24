@@ -48,7 +48,13 @@ class FeedbackService {
   async getEmployeeFeedbackHistory(employeeId) {
     return await feedbackRepository.findEmployeeFeedbackHistory(employeeId);
   }
+async getCompanyFeedback(companyId) {
 
+    return await feedbackRepository.getCompanyFeedback(
+      companyId
+    );
+
+  }
   async getPendingFeedback(managerId, month) {
     const teamMembers = await employeeRepository.findByManagerId(managerId);
 
@@ -65,6 +71,20 @@ class FeedbackService {
       (employee) => !submittedEmployeeIds.includes(employee._id.toString()),
     );
   }
+  async getFeedbackById(feedbackId) {
+
+  const feedback =
+    await feedbackRepository.findById(feedbackId);
+
+
+  if(!feedback){
+    throw new Error("Feedback not found");
+  }
+
+
+  return feedback;
+
+}
 }
 
 export default new FeedbackService();

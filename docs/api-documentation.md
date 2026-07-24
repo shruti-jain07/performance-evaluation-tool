@@ -224,9 +224,30 @@ GET /feedback/pending?managerId=64abc123&month=2026-07
   ]
 }
 ```
+---
+## Submit feedback
+
+
+Returns all submitted feedback for a company.
+
+### Endpoint
+
+```
+GET feedback/company/:companyId
+```
 
 ---
+## GET detail of a feedback
 
+Returns complete details of a single feedback record.
+
+### Endpoint
+
+```
+GET /feedback/:feedbackId
+```
+
+---
 # Authentication
 
 Protected routes require JWT token.

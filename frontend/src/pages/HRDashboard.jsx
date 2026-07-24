@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react";
-
+import { Users, ClipboardCheck } from "lucide-react";
 import useAuth from "@/hooks/useAuth";
-
-import { getPendingFeedback } from "@/api/hr.api";
+import { useNavigate } from "react-router-dom";
+import { getPendingFeedback, getSubmittedFeedback } from "@/api/hr.api";
 import { getCompanyEmployees } from "@/api/employee.api";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -22,20 +22,18 @@ import { Button } from "@/components/ui/button";
 
 export default function HRDashboard() {
   const { employee } = useAuth();
-
-  const [month, setMonth] = useState("");
-
+  const navigate = useNavigate();
+  const [month, setMonth] = useState(new Date().toISOString().slice(0, 7));
+  const [loading, setLoading] = useState(false);
   const [pending, setPending] = useState([]);
+  const [submitted, setSubmitted] = useState([]);
   const [managers, setManagers] = useState([]);
   const [selectedManager, setSelectedManager] = useState("");
   useEffect(() => {
     const fetchManagers = async () => {
       try {
-        const response = await getCompanyEmployees(employee.companyId);
+        const employees = await getCompanyEmployees(employee.companyId);
 
-        const employees = response.data;
-
-        // employees who have team members
         const managerList = employees.filter((emp) =>
           employees.some((e) => e.managerId?.toString() === emp._id.toString()),
         );
@@ -50,7 +48,21 @@ export default function HRDashboard() {
       fetchManagers();
     }
   }, [employee]);
+  useEffect(() => {
+    const fetchSubmitted = async () => {
+      try {
+        const data = await getSubmittedFeedback(employee.companyId);
 
+        setSubmitted(data);
+      } catch (error) {
+        console.log(error);
+      }
+    };
+
+    if (employee) {
+      fetchSubmitted();
+    }
+  }, [employee]);
   const handleSearch = async () => {
     console.log("Manager:", selectedManager);
     console.log("Month:", month);
@@ -58,15 +70,17 @@ export default function HRDashboard() {
       return;
     }
     try {
+      setLoading(true);
+
       const response = await getPendingFeedback(selectedManager, month);
-      console.log(response);
 
       setPending(response.data);
     } catch (error) {
       console.log(error);
+    } finally {
+      setLoading(false);
     }
   };
-
   return (
     <div className="p-6 space-y-6">
       <Card>
@@ -94,7 +108,9 @@ export default function HRDashboard() {
             onChange={(e) => setMonth(e.target.value)}
           />
 
-          <Button onClick={handleSearch}>Check Pending</Button>
+          <Button onClick={handleSearch} disabled={loading}>
+            {loading ? "Checking..." : "Check Pending"}
+          </Button>
         </CardContent>
       </Card>
 
@@ -114,13 +130,76 @@ export default function HRDashboard() {
             </TableHeader>
 
             <TableBody>
-              {pending.map((emp) => (
-                <TableRow key={emp._id}>
-                  <TableCell>{emp.name}</TableCell>
-
-                  <TableCell>{emp.designation}</TableCell>
+              {pending.length > 0 ? (
+                pending.map((emp) => (
+                  <TableRow key={emp._id}>
+                    <TableCell>{emp.name}</TableCell>
+                    <TableCell>{emp.designation}</TableCell>
+                  </TableRow>
+                ))
+              ) : (
+                <TableRow>
+                  <TableCell
+                    colSpan="2"
+                    className="text-center text-muted-foreground"
+                  >
+                    No pending feedback found
+                  </TableCell>
                 </TableRow>
-              ))}
+              )}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Submitted Feedback</CardTitle>
+        </CardHeader>
+
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Employee</TableHead>
+
+                <TableHead>Month</TableHead>
+
+                <TableHead>Given By</TableHead>
+
+                <TableHead>Action</TableHead>
+              </TableRow>
+            </TableHeader>
+
+            <TableBody>
+              {submitted.length > 0 ? (
+                submitted.map((feedback) => (
+                  <TableRow key={feedback._id}>
+                    <TableCell>{feedback.employeeId?.name}</TableCell>
+
+                    <TableCell>{feedback.month}</TableCell>
+
+                    <TableCell>{feedback.managerId?.name}</TableCell>
+                    <TableCell>
+                      <Button
+                        size="sm"
+                        onClick={() => navigate(`/hr/feedback/${feedback._id}`)}
+                      >
+                        View
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))
+              ) : (
+                <TableRow>
+                  <TableCell
+                    colSpan="3"
+                    className="text-center text-muted-foreground"
+                  >
+                    No submitted feedback found
+                  </TableCell>
+                </TableRow>
+              )}
             </TableBody>
           </Table>
         </CardContent>
